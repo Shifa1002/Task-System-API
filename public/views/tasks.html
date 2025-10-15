@@ -1,0 +1,184 @@
+<div class="tasks">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="display-5 fw-bold text-info">
+            <i class="fas fa-tasks me-2"></i>Tasks
+          </h1>
+          <p class="lead text-muted">Manage all your tasks across projects</p>
+        </div>
+        <button class="btn btn-info btn-lg" ng-click="toggleCreateForm()">
+          <i class="fas fa-plus me-2"></i>New Task
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label for="statusFilter" class="form-label">Filter by Status</label>
+              <select class="form-select" id="statusFilter" ng-model="filter.status">
+                <option value="">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="in-progress">In Progress</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="projectFilter" class="form-label">Filter by Project</label>
+              <select class="form-select" id="projectFilter" ng-model="filter.project">
+                <option value="">All Projects</option>
+                <option ng-repeat="project in projects" value="{{project.id}}">
+                  {{project.name}}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-4 mb-3 d-flex align-items-end">
+              <button class="btn btn-outline-secondary" ng-click="clearFilters()">
+                <i class="fas fa-times me-2"></i>Clear Filters
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Task Form -->
+  <div class="row mb-4" ng-show="showCreateForm">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="fas fa-plus me-2"></i>Create New Task
+          </h5>
+        </div>
+        <div class="card-body">
+          <form ng-submit="createTask()">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="taskTitle" class="form-label">Task Title *</label>
+                <input type="text" class="form-control" id="taskTitle" ng-model="newTask.title" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="taskProject" class="form-label">Project *</label>
+                <select class="form-select" id="taskProject" ng-model="newTask.project_id" required>
+                  <option value="">Select Project</option>
+                  <option ng-repeat="project in projects" value="{{project.id}}">
+                    {{project.name}}
+                  </option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="taskStatus" class="form-label">Status</label>
+                <select class="form-select" id="taskStatus" ng-model="newTask.status">
+                  <option value="pending">Pending</option>
+                  <option value="in-progress">In Progress</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="taskDueDate" class="form-label">Due Date</label>
+                <input type="date" class="form-control" id="taskDueDate" ng-model="newTask.due_date">
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-12 mb-3">
+                <label for="taskDescription" class="form-label">Description</label>
+                <textarea class="form-control" id="taskDescription" ng-model="newTask.description" rows="3"></textarea>
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-success" ng-disabled="loading">
+                <i class="fas fa-save me-2"></i>Create Task
+              </button>
+              <button type="button" class="btn btn-secondary" ng-click="toggleCreateForm()">
+                <i class="fas fa-times me-2"></i>Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tasks List -->
+  <div class="row">
+    <div class="col-12">
+      <div ng-if="getFilteredTasks().length === 0" class="text-center py-5">
+        <i class="fas fa-tasks fa-5x text-muted mb-3"></i>
+        <h3 class="text-muted">No tasks found</h3>
+        <p class="text-muted" ng-if="tasks.length === 0">Create your first task to get started!</p>
+        <p class="text-muted" ng-if="tasks.length > 0">No tasks match your current filters.</p>
+        <button class="btn btn-info" ng-if="tasks.length === 0" ng-click="toggleCreateForm()">
+          <i class="fas fa-plus me-2"></i>Create Task
+        </button>
+      </div>
+
+      <div class="row" ng-if="getFilteredTasks().length > 0">
+        <div class="col-md-6 col-lg-4 mb-4" ng-repeat="task in getFilteredTasks()">
+          <div class="card h-100 task-card">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <h5 class="card-title mb-0">{{task.title}}</h5>
+                <span ng-class="getStatusClass(task.status)" class="badge">
+                  {{task.status}}
+                </span>
+              </div>
+
+              <p class="card-text text-muted mb-3">
+                {{task.description || 'No description provided'}}
+              </p>
+
+              <div class="mb-3">
+                <small class="text-muted">
+                  <i class="fas fa-project-diagram me-1"></i>
+                  {{getProjectName(task.project_id)}}
+                </small>
+              </div>
+
+              <div class="mb-3">
+                <small class="text-muted">
+                  <i class="fas fa-calendar me-1"></i>
+                  {{task.due_date ? (task.due_date | date:'MMM dd, yyyy') : 'No due date'}}
+                </small>
+              </div>
+
+              <div class="mb-3">
+                <small class="text-muted">
+                  <i class="fas fa-clock me-1"></i>
+                  Created: {{task.created_at | date:'MMM dd, yyyy'}}
+                </small>
+              </div>
+            </div>
+
+            <div class="card-footer bg-transparent">
+              <div class="d-flex justify-content-between align-items-center">
+                <button class="btn btn-sm btn-outline-success" ng-click="toggleTaskStatus(task)">
+                  <i class="fas fa-check me-1"></i>
+                  {{task.status === 'completed' ? 'Undo' : 'Complete'}}
+                </button>
+                <div class="btn-group">
+                  <button class="btn btn-sm btn-outline-primary" ng-click="updateTask(task)">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" ng-click="deleteTask(task)">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

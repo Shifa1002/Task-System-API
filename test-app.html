@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Test Full-Stack App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+
+    .test {
+      margin: 10px 0;
+      padding: 10px;
+      border: 1px solid #ccc;
+    }
+
+    .success {
+      background-color: #d4edda;
+      border-color: #c3e6cb;
+    }
+
+    .error {
+      background-color: #f8d7da;
+      border-color: #f5c6cb;
+    }
+
+    button {
+      margin: 5px;
+      padding: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Full-Stack Task Management System - Test Page</h1>
+
+  <div class="test" id="server-test">
+    <h3>Server Status Test</h3>
+    <button onclick="testServer()">Test Server</button>
+    <div id="server-result"></div>
+  </div>
+
+  <div class="test" id="api-test">
+    <h3>API Endpoints Test</h3>
+    <button onclick="testProjects()">Test Projects API</button>
+    <button onclick="testTasks()">Test Tasks API</button>
+    <button onclick="testTodos()">Test Todos API</button>
+    <div id="api-result"></div>
+  </div>
+
+  <div class="test" id="frontend-test">
+    <h3>Frontend Test</h3>
+    <button onclick="testFrontend()">Test Frontend</button>
+    <div id="frontend-result"></div>
+  </div>
+
+  <div class="test">
+    <h3>Quick Links</h3>
+    <a href="http://localhost:3000" target="_blank">Open Main Application</a><br>
+    <a href="http://localhost:3000/explorer" target="_blank">Open API Explorer</a><br>
+    <a href="http://localhost:3000/openapi.json" target="_blank">View OpenAPI Spec</a>
+  </div>
+
+  <script>
+    async function testServer() {
+      const result = document.getElementById('server-result');
+      try {
+        const response = await fetch('http://localhost:3000/ping');
+        const data = await response.json();
+        result.innerHTML = `<div class="success">✅ Server is running! Response: ${JSON.stringify(data)}</div>`;
+      } catch (error) {
+        result.innerHTML = `<div class="error">❌ Server test failed: ${error.message}</div>`;
+      }
+    }
+
+    async function testProjects() {
+      const result = document.getElementById('api-result');
+      try {
+        const response = await fetch('http://localhost:3000/projects');
+        const data = await response.json();
+        result.innerHTML = `<div class="success">✅ Projects API working! Response: ${JSON.stringify(data)}</div>`;
+      } catch (error) {
+        result.innerHTML = `<div class="error">❌ Projects API failed: ${error.message}</div>`;
+      }
+    }
+
+    async function testTasks() {
+      const result = document.getElementById('api-result');
+      try {
+        const response = await fetch('http://localhost:3000/tasks');
+        const data = await response.json();
+        result.innerHTML = `<div class="success">✅ Tasks API working! Response: ${JSON.stringify(data)}</div>`;
+      } catch (error) {
+        result.innerHTML = `<div class="error">❌ Tasks API failed: ${error.message}</div>`;
+      }
+    }
+
+    async function testTodos() {
+      const result = document.getElementById('api-result');
+      try {
+        const response = await fetch('http://localhost:3000/todos');
+        const data = await response.json();
+        result.innerHTML = `<div class="success">✅ Todos API working! Response: ${JSON.stringify(data)}</div>`;
+      } catch (error) {
+        result.innerHTML = `<div class="error">❌ Todos API failed: ${error.message}</div>`;
+      }
+    }
+
+    async function testFrontend() {
+      const result = document.getElementById('frontend-result');
+      try {
+        const response = await fetch('http://localhost:3000');
+        const html = await response.text();
+        if (html.includes('taskManagerApp') && html.includes('AngularJS')) {
+          result.innerHTML = `<div class="success">✅ Frontend is loading correctly! AngularJS app detected.</div>`;
+        } else {
+          result.innerHTML = `<div class="error">❌ Frontend test failed: AngularJS not detected</div>`;
+        }
+      } catch (error) {
+        result.innerHTML = `<div class="error">❌ Frontend test failed: ${error.message}</div>`;
+      }
+    }
+  </script>
+</body>
+
+</html>

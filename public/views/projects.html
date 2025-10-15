@@ -1,0 +1,120 @@
+<div class="projects">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="display-5 fw-bold text-primary">
+            <i class="fas fa-project-diagram me-2"></i>Projects
+          </h1>
+          <p class="lead text-muted">Manage your projects and track progress</p>
+        </div>
+        <button class="btn btn-primary btn-lg" ng-click="toggleCreateForm()">
+          <i class="fas fa-plus me-2"></i>New Project
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Project Form -->
+  <div class="row mb-4" ng-show="showCreateForm">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="fas fa-plus me-2"></i>Create New Project
+          </h5>
+        </div>
+        <div class="card-body">
+          <form ng-submit="createProject()">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="projectName" class="form-label">Project Name *</label>
+                <input type="text" class="form-control" id="projectName" ng-model="newProject.name" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="projectDescription" class="form-label">Description</label>
+                <input type="text" class="form-control" id="projectDescription" ng-model="newProject.description">
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-success" ng-disabled="loading">
+                <i class="fas fa-save me-2"></i>Create Project
+              </button>
+              <button type="button" class="btn btn-secondary" ng-click="toggleCreateForm()">
+                <i class="fas fa-times me-2"></i>Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Projects Grid -->
+  <div class="row">
+    <div class="col-12">
+      <div ng-if="projects.length === 0" class="text-center py-5">
+        <i class="fas fa-project-diagram fa-5x text-muted mb-3"></i>
+        <h3 class="text-muted">No projects yet</h3>
+        <p class="text-muted">Create your first project to get started!</p>
+        <button class="btn btn-primary" ng-click="toggleCreateForm()">
+          <i class="fas fa-plus me-2"></i>Create Project
+        </button>
+      </div>
+
+      <div class="row" ng-if="projects.length > 0">
+        <div class="col-md-6 col-lg-4 mb-4" ng-repeat="project in projects">
+          <div class="card h-100 project-card">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <h5 class="card-title mb-0">{{project.name}}</h5>
+                <div class="dropdown">
+                  <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button"
+                    data-bs-toggle="dropdown">
+                    <i class="fas fa-ellipsis-v"></i>
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#/projects/{{project.id}}">
+                        <i class="fas fa-eye me-2"></i>View Details
+                      </a></li>
+                    <li><a class="dropdown-item" ng-click="updateProject(project)">
+                        <i class="fas fa-edit me-2"></i>Edit
+                      </a></li>
+                    <li>
+                      <hr class="dropdown-divider">
+                    </li>
+                    <li><a class="dropdown-item text-danger" ng-click="deleteProject(project)">
+                        <i class="fas fa-trash me-2"></i>Delete
+                      </a></li>
+                  </ul>
+                </div>
+              </div>
+
+              <p class="card-text text-muted">
+                {{project.description || 'No description provided'}}
+              </p>
+
+              <div class="mb-3">
+                <small class="text-muted">
+                  <i class="fas fa-calendar me-1"></i>
+                  Created: {{project.created_at | date:'MMM dd, yyyy'}}
+                </small>
+              </div>
+            </div>
+
+            <div class="card-footer bg-transparent">
+              <div class="d-flex justify-content-between align-items-center">
+                <a href="#/projects/{{project.id}}" class="btn btn-primary btn-sm">
+                  <i class="fas fa-eye me-1"></i>View Details
+                </a>
+                <span class="badge bg-secondary">
+                  <i class="fas fa-tasks me-1"></i>Tasks
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

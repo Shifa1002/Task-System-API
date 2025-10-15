@@ -1,0 +1,235 @@
+<div class="todos">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="display-5 fw-bold text-success">
+            <i class="fas fa-check-square me-2"></i>Todos
+          </h1>
+          <p class="lead text-muted">Manage your quick tasks and reminders</p>
+        </div>
+        <button class="btn btn-success btn-lg" ng-click="toggleCreateForm()">
+          <i class="fas fa-plus me-2"></i>New Todo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card bg-success text-white h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="card-title">{{getCompletedCount()}}</h4>
+              <p class="card-text">Completed</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-check-circle fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="card bg-warning text-white h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="card-title">{{getPendingCount()}}</h4>
+              <p class="card-text">Pending</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-clock fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="card bg-info text-white h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="card-title">{{todos.length}}</h4>
+              <p class="card-text">Total</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-list fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+      <div class="card bg-primary text-white h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h4 class="card-title">{{getCompletionPercentage()}}%</h4>
+              <p class="card-text">Progress</p>
+            </div>
+            <div class="align-self-center">
+              <i class="fas fa-chart-pie fa-2x"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">
+            <i class="fas fa-chart-pie me-2"></i>Overall Progress
+          </h5>
+          <div class="progress mb-2" style="height: 25px;">
+            <div class="progress-bar bg-success" role="progressbar" style="width: {{getCompletionPercentage()}}%"
+              aria-valuenow="{{getCompletionPercentage()}}" aria-valuemin="0" aria-valuemax="100">
+              {{getCompletionPercentage()}}%
+            </div>
+          </div>
+          <small class="text-muted">{{getCompletedCount()}} of {{todos.length}} todos completed</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="btn-group" role="group">
+            <button type="button" class="btn btn-outline-primary" ng-class="{'active': filter.show === 'all'}"
+              ng-click="filter.show = 'all'">
+              All ({{todos.length}})
+            </button>
+            <button type="button" class="btn btn-outline-success" ng-class="{'active': filter.show === 'completed'}"
+              ng-click="filter.show = 'completed'">
+              Completed ({{getCompletedCount()}})
+            </button>
+            <button type="button" class="btn btn-outline-warning" ng-class="{'active': filter.show === 'pending'}"
+              ng-click="filter.show = 'pending'">
+              Pending ({{getPendingCount()}})
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Todo Form -->
+  <div class="row mb-4" ng-show="showCreateForm">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">
+            <i class="fas fa-plus me-2"></i>Create New Todo
+          </h5>
+        </div>
+        <div class="card-body">
+          <form ng-submit="createTodo()">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="todoTitle" class="form-label">Todo Title *</label>
+                <input type="text" class="form-control" id="todoTitle" ng-model="newTodo.title" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <div class="form-check mt-4">
+                  <input class="form-check-input" type="checkbox" id="todoCompleted" ng-model="newTodo.is_completed">
+                  <label class="form-check-label" for="todoCompleted">
+                    Mark as completed
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-12 mb-3">
+                <label for="todoDescription" class="form-label">Description</label>
+                <textarea class="form-control" id="todoDescription" ng-model="newTodo.description" rows="3"></textarea>
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-success" ng-disabled="loading">
+                <i class="fas fa-save me-2"></i>Create Todo
+              </button>
+              <button type="button" class="btn btn-secondary" ng-click="toggleCreateForm()">
+                <i class="fas fa-times me-2"></i>Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Todos List -->
+  <div class="row">
+    <div class="col-12">
+      <div ng-if="getFilteredTodos().length === 0" class="text-center py-5">
+        <i class="fas fa-check-square fa-5x text-muted mb-3"></i>
+        <h3 class="text-muted">No todos found</h3>
+        <p class="text-muted" ng-if="todos.length === 0">Create your first todo to get started!</p>
+        <p class="text-muted" ng-if="todos.length > 0">No todos match your current filter.</p>
+        <button class="btn btn-success" ng-if="todos.length === 0" ng-click="toggleCreateForm()">
+          <i class="fas fa-plus me-2"></i>Create Todo
+        </button>
+      </div>
+
+      <div class="row" ng-if="getFilteredTodos().length > 0">
+        <div class="col-md-6 col-lg-4 mb-4" ng-repeat="todo in getFilteredTodos()">
+          <div class="card h-100 todo-card" ng-class="{'completed': todo.is_completed}">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <h5 class="card-title mb-0" ng-class="{'text-decoration-line-through': todo.is_completed}">
+                  {{todo.title}}
+                </h5>
+                <span class="badge" ng-class="todo.is_completed ? 'bg-success' : 'bg-warning'">
+                  {{todo.is_completed ? 'Completed' : 'Pending'}}
+                </span>
+              </div>
+
+              <p class="card-text text-muted mb-3" ng-class="{'text-decoration-line-through': todo.is_completed}">
+                {{todo.description || 'No description provided'}}
+              </p>
+
+              <div class="mb-3">
+                <small class="text-muted">
+                  <i class="fas fa-clock me-1"></i>
+                  Created: {{todo.created_at | date:'MMM dd, yyyy'}}
+                </small>
+              </div>
+            </div>
+
+            <div class="card-footer bg-transparent">
+              <div class="d-flex justify-content-between align-items-center">
+                <button class="btn btn-sm" ng-class="todo.is_completed ? 'btn-outline-warning' : 'btn-outline-success'"
+                  ng-click="toggleTodo(todo)">
+                  <i class="fas fa-check me-1" ng-if="!todo.is_completed"></i>
+                  <i class="fas fa-undo me-1" ng-if="todo.is_completed"></i>
+                  {{todo.is_completed ? 'Undo' : 'Complete'}}
+                </button>
+                <div class="btn-group">
+                  <button class="btn btn-sm btn-outline-primary" ng-click="updateTodo(todo)">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" ng-click="deleteTodo(todo)">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

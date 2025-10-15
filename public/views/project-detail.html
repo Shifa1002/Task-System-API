@@ -1,0 +1,164 @@
+<div class="project-detail">
+  <div class="row mb-4">
+    <div class="col-12">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="#/projects">Projects</a></li>
+          <li class="breadcrumb-item active">{{project.name}}</li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Project Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h1 class="display-6 fw-bold text-primary mb-2">{{project.name}}</h1>
+              <p class="lead text-muted mb-3">{{project.description || 'No description provided'}}</p>
+              <div class="d-flex gap-3">
+                <small class="text-muted">
+                  <i class="fas fa-calendar me-1"></i>
+                  Created: {{project.created_at | date:'MMM dd, yyyy'}}
+                </small>
+                <small class="text-muted">
+                  <i class="fas fa-tasks me-1"></i>
+                  {{tasks.length}} tasks
+                </small>
+              </div>
+            </div>
+            <div class="text-end">
+              <div class="progress mb-2" style="width: 200px; height: 20px;">
+                <div class="progress-bar bg-success" role="progressbar" style="width: {{progress}}%"
+                  aria-valuenow="{{progress}}" aria-valuemin="0" aria-valuemax="100">
+                  {{progress}}%
+                </div>
+              </div>
+              <small class="text-muted">Project Progress</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tasks Section -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+              <i class="fas fa-tasks me-2"></i>Tasks
+            </h5>
+            <button class="btn btn-primary btn-sm" ng-click="toggleCreateForm()">
+              <i class="fas fa-plus me-1"></i>Add Task
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <!-- Create Task Form -->
+          <div class="mb-4" ng-show="showCreateForm">
+            <div class="card border-primary">
+              <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">
+                  <i class="fas fa-plus me-2"></i>Create New Task
+                </h6>
+              </div>
+              <div class="card-body">
+                <form ng-submit="createTask()">
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label for="taskTitle" class="form-label">Task Title *</label>
+                      <input type="text" class="form-control" id="taskTitle" ng-model="newTask.title" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="taskStatus" class="form-label">Status</label>
+                      <select class="form-select" id="taskStatus" ng-model="newTask.status">
+                        <option value="pending">Pending</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label for="taskDescription" class="form-label">Description</label>
+                      <textarea class="form-control" id="taskDescription" ng-model="newTask.description"
+                        rows="3"></textarea>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="taskDueDate" class="form-label">Due Date</label>
+                      <input type="date" class="form-control" id="taskDueDate" ng-model="newTask.due_date">
+                    </div>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success" ng-disabled="loading">
+                      <i class="fas fa-save me-2"></i>Create Task
+                    </button>
+                    <button type="button" class="btn btn-secondary" ng-click="toggleCreateForm()">
+                      <i class="fas fa-times me-2"></i>Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tasks List -->
+          <div ng-if="tasks.length === 0" class="text-center py-4">
+            <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">No tasks yet</h5>
+            <p class="text-muted">Create your first task to get started!</p>
+          </div>
+
+          <div ng-if="tasks.length > 0">
+            <div class="row">
+              <div class="col-md-6 col-lg-4 mb-3" ng-repeat="task in tasks">
+                <div class="card task-card h-100">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                      <h6 class="card-title mb-0">{{task.title}}</h6>
+                      <span ng-class="getStatusClass(task.status)" class="badge">
+                        {{task.status}}
+                      </span>
+                    </div>
+
+                    <p class="card-text text-muted small mb-3">
+                      {{task.description || 'No description'}}
+                    </p>
+
+                    <div class="mb-3">
+                      <small class="text-muted">
+                        <i class="fas fa-calendar me-1"></i>
+                        {{task.due_date ? (task.due_date | date:'MMM dd, yyyy') : 'No due date'}}
+                      </small>
+                    </div>
+                  </div>
+
+                  <div class="card-footer bg-transparent">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <button class="btn btn-sm btn-outline-primary" ng-click="updateTask(task)">
+                        <i class="fas fa-edit"></i>
+                      </button>
+                      <button class="btn btn-sm btn-outline-success" ng-click="toggleTaskStatus(task)">
+                        <i class="fas fa-check"></i>
+                      </button>
+                      <button class="btn btn-sm btn-outline-danger" ng-click="deleteTask(task)">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
